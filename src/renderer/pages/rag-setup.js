@@ -35,8 +35,12 @@
     overlay.addEventListener('mousedown', (e) => {
       if (e.target === overlay) close();
     });
+    // delegated close — survives every re-render, capture phase so nothing can swallow it
+    overlay.addEventListener('click', (e) => {
+      if (e.target.closest('[data-act=close]')) close();
+    }, true);
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !overlay.hidden) close();
+      if (e.key === 'Escape' && overlay && !overlay.hidden) close();
     });
   }
 
@@ -58,7 +62,6 @@
     ensureOverlay();
     overlay.hidden = false;
     overlay.innerHTML = panelShell('<div class="ragsetup-loading">reading your vault…</div>');
-    overlay.querySelector('[data-act=close]').addEventListener('click', close);
     insp = await window.agentic.vaultSetupInspect(chosenPath);
     if (overlay.hidden) return; // closed while loading
     chosenPath = insp.path;
@@ -122,10 +125,12 @@
 
         <div class="ragsetup-foot">
           <span>${insp.setup?.completed ? 'set up ' + new Date(insp.setup.soulWrittenAt).toLocaleDateString() : 'not finished yet'}</span>
-          <button class="btn btn--primary" data-act="finish" ${soulDone && insp.exists ? '' : 'disabled'}>Done</button>
+          <span class="ragsetup-foot__btns">
+            <button class="btn" data-act="close">Close</button>
+            <button class="btn btn--primary" data-act="finish" ${soulDone && insp.exists ? '' : 'disabled'}>Done</button>
+          </span>
         </div>`);
 
-    overlay.querySelector('[data-act=close]').addEventListener('click', close);
     overlay.querySelector('[data-act=pick]').addEventListener('click', async () => {
       const p = await window.agentic.vaultSetupPick();
       if (p) {

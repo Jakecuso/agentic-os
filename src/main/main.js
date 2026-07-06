@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, screen, Menu } = require('electron');
 const path = require('path');
 const os = require('os');
 const fs = require('fs');
@@ -184,6 +184,14 @@ ipcMain.handle('app:info', () => new Promise((resolve) => {
 }));
 
 app.whenReady().then(() => {
+  // Explicit menu so ⌘Q / ⌘W always quit/close, plus standard edit/copy-paste roles.
+  Menu.setApplicationMenu(Menu.buildFromTemplate([
+    { role: 'appMenu' },
+    { role: 'fileMenu' },
+    { role: 'editMenu' },
+    { role: 'viewMenu' },
+    { role: 'windowMenu' },
+  ]));
   const dockIcon = path.join(__dirname, '..', '..', 'build', 'icon.png');
   if (process.platform === 'darwin' && fs.existsSync(dockIcon)) {
     try { app.dock.setIcon(dockIcon); } catch {}
