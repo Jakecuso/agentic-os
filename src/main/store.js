@@ -7,7 +7,7 @@ const DEFAULTS = {
   userName: 'ME',
   appearance: { accent: '#d9743a', density: 'comfortable', costume: 'auto' },
   defaults: { model: null, permissionMode: 'acceptEdits', cwd: null },
-  vaultPath: '/Volumes/storage/vaults/jake',
+  vaultPath: null, // set via the RAG tab's vault setup wizard
   notifications: { taskDone: true, taskFailed: true, costThresholdUsd: 0 },
   profile: { summary: '', facts: [], details: {}, interests: [], generatedAt: null },
   extensionsDisabled: [],           // ["skill:name", "command:name"]
