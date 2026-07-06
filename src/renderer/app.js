@@ -203,6 +203,7 @@
 
   // ---------- claude events ----------
   window.agentic.onClaudeEvent((ev) => {
+    window.bus.emit('claude', ev);
     switch (ev.kind) {
       case 'busy': setBusy(true); break;
       case 'init':
@@ -398,18 +399,40 @@
     } catch { /* keep old content */ }
   }
 
-  // ---------- tab stubs ----------
+  // ---------- tabs / router ----------
   document.querySelectorAll('.tab').forEach((btn) => {
     btn.addEventListener('click', () => {
-      if (btn.dataset.page === 'main') return;
-      els.overlayTitle.textContent = btn.textContent;
-      els.overlay.classList.remove('hidden');
+      const name = btn.dataset.page;
+      if (name === 'main' || window.AgenticRouter.has(name)) {
+        window.AgenticRouter.activate(name);
+      } else {
+        els.overlayTitle.textContent = btn.textContent;
+        els.overlay.classList.remove('hidden');
+      }
     });
   });
   els.overlayClose.addEventListener('click', () => els.overlay.classList.add('hidden'));
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') els.overlay.classList.add('hidden');
   });
+
+  // ---------- bus wiring + appearance ----------
+  window.agentic.onTasksChanged((tasks) => window.bus.emit('tasks', tasks));
+  function applyConfig(cfg) {
+    if (!cfg) return;
+    const acc = cfg.appearance?.accent || '#d9743a';
+    document.documentElement.style.setProperty('--accent', acc);
+    document.documentElement.dataset.density = cfg.appearance?.density || 'comfortable';
+    crab.setAccent(acc);
+    crab.setCostume(cfg.appearance?.costume || 'auto');
+    const jakeTab = document.querySelector('.tab[data-page=jake]');
+    if (jakeTab) jakeTab.textContent = (cfg.userName || 'ME').toUpperCase();
+  }
+  window.agentic.onConfigChanged((cfg) => {
+    applyConfig(cfg);
+    window.bus.emit('config', cfg);
+  });
+  window.agentic.getConfig().then(applyConfig);
 
   // ---------- boot ----------
   initSlots();

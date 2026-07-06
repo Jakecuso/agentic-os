@@ -5,6 +5,12 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:;" />
   <title>Agentic OS</title>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="pages/rag.css" />
+  <link rel="stylesheet" href="pages/jake.css" />
+  <link rel="stylesheet" href="pages/tasks.css" />
+  <link rel="stylesheet" href="pages/skills.css" />
+  <link rel="stylesheet" href="pages/visibility.css" />
+  <link rel="stylesheet" href="pages/settings.css" />
 </head>
 <body>
   <div class="app">
@@ -38,7 +44,9 @@
       <span class="conn" id="conn"><span class="conn__dot"></span>connected</span>
     </nav>
 
-    <!-- Main deck -->
+    <!-- Pages -->
+    <div class="pages">
+    <section class="page page--active" id="page-main">
     <div class="deck">
 
       <!-- Left rail -->
@@ -122,6 +130,15 @@
         </div>
       </aside>
     </div>
+    </section>
+
+    <section class="page" id="page-rag"></section>
+    <section class="page" id="page-jake"></section>
+    <section class="page" id="page-tasks"></section>
+    <section class="page" id="page-skills"></section>
+    <section class="page" id="page-visibility"></section>
+    <section class="page" id="page-settings"></section>
+    </div>
 
     <!-- Coming soon overlay for tab stubs -->
     <div class="overlay hidden" id="overlay">
@@ -134,6 +151,13 @@
   </div>
 
   <script src="crab.js"></script>
+  <script src="router.js"></script>
+  <script src="pages/rag.js"></script>
+  <script src="pages/jake.js"></script>
+  <script src="pages/tasks.js"></script>
+  <script src="pages/skills.js"></script>
+  <script src="pages/visibility.js"></script>
+  <script src="pages/settings.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

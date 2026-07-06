@@ -85,6 +85,7 @@
       this.scale = scale;
       this.mono = mono;
       this.state = 'idle';
+      this.palette = { ...PALETTE };
       this.costume = costume === 'auto' ? costumeForDate(new Date()) : costume;
       this.frameFlip = false;
       this.blinkUntil = 0;
@@ -97,6 +98,22 @@
 
     setState(state) { this.state = state; }
     setActive(active) { this.mono = !active; }
+    setCostume(costume) {
+      this.costume = costume === 'auto' ? costumeForDate(new Date()) : (costume === 'none' ? null : costume);
+      this.draw(this._last);
+    }
+    setAccent(hex) {
+      const shade = (h, f) => {
+        const n = parseInt(h.slice(1), 16);
+        const ch = (v) => Math.max(0, Math.min(255, Math.round(v * f)));
+        return '#' + [ch(n >> 16), ch((n >> 8) & 255), ch(n & 255)]
+          .map((v) => v.toString(16).padStart(2, '0')).join('');
+      };
+      this.palette.B = hex;
+      this.palette.D = shade(hex, 0.72);
+      this.palette.C = shade(hex, 1.22);
+      this.draw(this._last);
+    }
 
     _loop(t) {
       const interval = this.state === 'working' ? 160 : 620;
@@ -127,7 +144,7 @@
           for (let x = 0; x < grid[y].length; x++) {
             const c = grid[y][x];
             if (c === '.') continue;
-            let color = PALETTE[c] || PALETTE.B;
+            let color = this.palette[c] || this.palette.B;
             if (this.mono) color = '#c1b8a8';
             ctx.fillStyle = color;
             ctx.fillRect(x * scale, (y + yOff + bounce) * scale, scale, scale);

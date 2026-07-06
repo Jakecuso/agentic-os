@@ -195,6 +195,69 @@ button:focus-visible, textarea:focus-visible { outline: 2px solid var(--live); o
 .conn__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
 .conn--error .conn__dot { background: #ec6a5e; }
 
+/* ---------- pages / router ---------- */
+.pages { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.page { display: none; flex: 1; min-height: 0; min-width: 0; }
+.page--active { display: flex; flex-direction: column; }
+
+/* ---------- shared primitives for pages ---------- */
+.btn {
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.btn:hover { border-color: var(--faint); }
+.btn--primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn--primary:hover { filter: brightness(1.05); }
+.btn--small { padding: 4px 10px; font-size: 11.5px; }
+.btn--danger { color: #c14434; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+
+.input, .select, textarea.input {
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px 11px;
+  font-family: var(--ui);
+  font-size: 13px;
+  color: var(--ink);
+}
+.input::placeholder { color: var(--faint); }
+
+.subtabs { display: flex; gap: 2px; background: var(--border-soft); border-radius: 999px; padding: 3px; }
+.subtab {
+  border: none;
+  background: none;
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.subtab--active { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(40, 32, 24, 0.08); }
+
+.mono-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--faint);
+}
+.tag-chip {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--card-inner);
+  border: 1px solid var(--border-soft);
+  color: var(--muted);
+}
+
 /* ---------- cards ---------- */
 .card {
   background: var(--card);

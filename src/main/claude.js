@@ -28,16 +28,18 @@ class ClaudeSession extends EventEmitter {
     this.model = null;            // null = user's default; or 'opus' | 'sonnet' | 'haiku'
     this.cwd = os.homedir();
     this.subagentsEnabled = true;
+    this.permissionMode = 'acceptEdits';
     this.sessionId = null;        // set after first turn; enables --resume
     this.proc = null;
     this.busy = false;
   }
 
-  configure({ model, cwd, subagentsEnabled }) {
+  configure({ model, cwd, subagentsEnabled, permissionMode }) {
     let reset = false;
     if (model !== undefined && model !== this.model) { this.model = model; reset = true; }
     if (cwd !== undefined && cwd !== this.cwd) { this.cwd = cwd; reset = true; }
     if (subagentsEnabled !== undefined) this.subagentsEnabled = subagentsEnabled;
+    if (permissionMode !== undefined) this.permissionMode = permissionMode;
     if (reset) this.reset();
     return { model: this.model, cwd: this.cwd, subagentsEnabled: this.subagentsEnabled };
   }
@@ -67,7 +69,7 @@ class ClaudeSession extends EventEmitter {
       '--output-format', 'stream-json',
       '--verbose',
       '--include-partial-messages',
-      '--permission-mode', 'acceptEdits'];
+      '--permission-mode', this.permissionMode || 'acceptEdits'];
     if (this.model) args.push('--model', this.model);
     if (this.sessionId) args.push('--resume', this.sessionId);
     if (!this.subagentsEnabled) args.push('--disallowedTools', 'Task', 'Agent');
@@ -158,7 +160,14 @@ class ClaudeSession extends EventEmitter {
               label: b.input?.description || b.input?.prompt?.slice(0, 60) || 'subagent',
             });
           } else if (!msg.parent_tool_use_id) {
-            this.emit('event', { kind: 'tool-use', name: b.name });
+            const input = b.input || {};
+            this.emit('event', {
+              kind: 'tool-use',
+              name: b.name,
+              detail: input.file_path || input.path || input.pattern || input.url
+                || (typeof input.command === 'string' ? input.command.slice(0, 80) : '')
+                || (typeof input.description === 'string' ? input.description.slice(0, 80) : ''),
+            });
           }
         }
         break;
@@ -174,6 +183,10 @@ class ClaudeSession extends EventEmitter {
         }
         break;
       }
+
+      case 'rate_limit_event':
+        if (msg.rate_limit_info) this.emit('event', { kind: 'rate-limit', info: msg.rate_limit_info });
+        break;
 
       case 'result':
         this.emit('event', {

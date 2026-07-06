@@ -23,7 +23,14 @@ Three layers, communicating only via IPC (contextIsolation on, no nodeIntegratio
   - `news.js` — ticker feed: Anthropic newsroom scrape + `anthropics/claude-code/releases.atom` + `status.anthropic.com/api/v2/summary.json`; sources fail independently.
   - `folders.js` — directory listing + `fs.watch` for the folder grid.
 - **`src/preload.js`** — the entire renderer API surface (`window.agentic.*`). Add new IPC here, not ad hoc.
-- **`src/renderer/`** — no framework, no deps. `app.js` owns all UI state; `crab.js` draws the pixel-crab mascot from character grids on canvas (palette letters → colors; holiday costume overlays picked by date).
+  - `store.js` — JSON config persistence in userData (`agentic-config.json`); one-level deep merge on patch; `config:set` broadcasts `config:changed`.
+  - `vault.js` — Obsidian vault graph (nodes = notes, edges = wikilinks + shared tags), note reader, term-frequency search. Vault path from config (`/Volumes/storage/vaults/jake`).
+  - `tasks.js` — task board + scheduler (`agentic-tasks.json`): lanes scheduled/queued/running/done/failed; schedules now/at/recurring; one run at a time, 30s tick, spawns its own headless `claude -p`; macOS notifications on done/fail; crash recovery on boot.
+  - `extensions.js` — scans real `~/.claude/skills`, `~/.claude/commands`, plugin-cache skills, `claude mcp list`. Toggle = physically move to `skills-disabled/`/`commands-disabled/` (affects terminal Claude Code too). Create writes real SKILL.md / command md.
+  - `history.js` — JSONL usage/cost log (`agentic-history.jsonl`): turns, tool events, task runs; summary/sessions/events queries for Visibility.
+  - `profile.js` — JAKE page: one-shot claude call over real context (CLAUDE.md/memories/profile doc) → JSON profile; saves write back to the vault (`Me/agentic-os-profile.md`).
+- **`src/renderer/`** — no framework, no deps. `app.js` owns main-page state + the tab router + config application (accent/density/costume/tab label); `router.js` defines `window.registerPage(name, {init(el), show()})` and `window.bus` (channels: 'claude', 'tasks', 'config', 'page'); `crab.js` draws the pixel-crab mascot from character grids on canvas (instance palette, `.setAccent()`, `.setCostume()`).
+- **`src/renderer/pages/<name>.{js,css}`** — one module per tab (rag, jake, tasks, skills, visibility, settings), registered via `registerPage`; `init(el)` runs once lazily on first tab open. CSS classes are page-prefixed (`rag-`, `jake-`, `tasks-`, `sk-`, `vis-`, `set-`). CSP forbids `style=`/`onclick=` attributes in innerHTML — dynamic styles go through `el.style.*`, handlers through addEventListener.
 
 ### stream-json facts (verified against the real CLI)
 
