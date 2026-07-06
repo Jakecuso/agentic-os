@@ -1,0 +1,16 @@
+{
+  "name": "agentic-os",
+  "version": "0.1.0",
+  "description": "Agentic controller for Claude Code — main control panel",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "keywords": [],
+  "author": "Jake Mancuso",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^43.0.0"
+  }
+}

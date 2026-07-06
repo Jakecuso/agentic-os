@@ -1,0 +1,14 @@
+Here's my read on Visibility, it's the "what's happening right now and what happened" tab. Everywhere else in the app is for doing things; Visibility is purely for seeing. It's the observability/monitoring layer. Your live top-bar counters (tokens, context %) are the glanceable version; this is the deep dive behind them.
+Purpose in one line: the full picture of what Claude Code is doing, spending, and touching, live and historical, in one place.
+The core sections
+Live activity stream. The raw real-time feed of the current session: each step Claude takes, tool calls, file reads/writes, subagent spawns, streaming as it happens. This is the "watch it think" view for when you want to see under the hood instead of just the polished output on the main page.
+Token & context meters (expanded). Your top-bar numbers, but with history and breakdown. Tokens used this session, context window fill over time as a live graph, split by input/output, by which files/skills are eating your context. Answers "why is my context full" at a glance, catch a bloated skill or a giant file hogging the window.
+Cost dashboard. Spend tracking, this session, today, this week, this month. Broken down by model (Opus vs Sonnet vs Haiku), by project, by task. A running total and ideally a projection. Given you're funding a robot build, knowing what you're burning matters.
+File activity map. What Claude has touched, live, reads, edits, creates, deletes, as they happen, with a link to the diff. This is the deep version of your desktop-folder "lights up in that directory" panel. The side panel glances; this logs every touch with timestamps.
+Session/run history. Scroll back through past sessions and scheduled-task runs: when, how long, tokens, cost, success/fail, what changed. Click into any one to replay its activity stream. Ties directly into the Tasks tab, every scheduled run lands here.
+Errors & alerts. A dedicated lane for things that went wrong, failed tool calls, timeouts, MCP disconnects, failed scheduled jobs. So problems surface loudly instead of scrolling past in a feed. Pairs with the crab guy for a mood change when something breaks.
+The layout, roughly
+Think dashboard: a top row of live number tiles (tokens, context %, session cost, active tools), a main area that's the live activity stream or the graphs depending on a toggle, and a filter to scope by session / project / time range. A tab or toggle to flip between Live (current session) and History (everything past).
+Where it fits vs. the other tabs
+The distinction that keeps it from overlapping: Tasks is what you told it to do, Visibility is what it actually did and cost. Skills is what it can do. RAG is what it knows. Visibility is the mirror on execution and spend, the only tab that's read-only by design.
+The through-line: total observability, watch it work live, see what it's costing, track every file it touches, and replay any past run, so nothing Claude Code does is a black box.

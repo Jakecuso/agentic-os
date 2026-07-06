@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:;" />
+  <title>Agentic OS</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- Title bar (native traffic lights overlay the left side) -->
+    <header class="titlebar">
+      <span class="titlebar__title"><span class="titlebar__dot"></span>Agentic OS <em>— Home</em></span>
+      <span class="titlebar__meta">⌘K</span>
+    </header>
+
+    <!-- News ticker -->
+    <div class="ticker">
+      <div class="ticker__live"><span class="pulse-dot"></span>LIVE</div>
+      <div class="ticker__clip">
+        <div class="ticker__track" id="tickerTrack">
+          <span class="ticker__item"><b class="tag">…</b>loading Anthropic news</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <nav class="tabs">
+      <button class="tab tab--active" data-page="main">Main</button>
+      <button class="tab" data-page="rag">RAG</button>
+      <button class="tab" data-page="jake">JAKE</button>
+      <button class="tab" data-page="tasks">Tasks</button>
+      <button class="tab" data-page="skills">Skills</button>
+      <button class="tab" data-page="visibility">Visibility</button>
+      <button class="tab" data-page="settings">Settings</button>
+      <span class="tabs__spacer"></span>
+      <span class="conn" id="conn"><span class="conn__dot"></span>connected</span>
+    </nav>
+
+    <!-- Main deck -->
+    <div class="deck">
+
+      <!-- Left rail -->
+      <aside class="rail">
+        <div class="card crabcard">
+          <div class="crabcard__stage"><canvas id="crab" width="128" height="112"></canvas></div>
+          <div class="crabcard__status" id="crabStatus"><span class="pulse-dot pulse-dot--amber"></span>Claude is idle</div>
+          <div class="crabcard__caption">reacts as it writes · dresses up on holidays</div>
+        </div>
+
+        <div class="rail__label">LIVE READOUTS</div>
+
+        <div class="card readout">
+          <div class="readout__row">
+            <span class="readout__label">TOKENS</span>
+            <span class="readout__value" id="tokensValue">0</span>
+          </div>
+          <div class="meter"><div class="meter__fill" id="tokensBar"></div></div>
+        </div>
+
+        <div class="card readout readout--ring">
+          <div class="ring" id="ctxRing"><span class="ring__pct" id="contextValue">--</span></div>
+          <div class="readout__stack">
+            <span class="readout__label">CONTEXT</span>
+            <span class="readout__sub" id="contextSub">waiting for a session</span>
+          </div>
+        </div>
+
+        <button class="card readout readout--btn" id="modelBtn" title="Click to change model">
+          <div class="readout__stack">
+            <span class="readout__label"><span class="accent-dot"></span> MODEL</span>
+            <span class="readout__model" id="modelValue">Auto</span>
+          </div>
+        </button>
+
+        <div class="rail__foot">click the model readout to change it</div>
+      </aside>
+
+      <!-- Center -->
+      <main class="center">
+        <div class="card transcript">
+          <div class="transcript__head">
+            <span id="agentState"><span class="pulse-dot pulse-dot--idle"></span>agent idle</span>
+            <span class="transcript__cwd" id="headCwd">~/Desktop</span>
+          </div>
+          <div class="transcript__body" id="output"></div>
+        </div>
+
+        <div class="promptbar">
+          <span class="promptbar__plus">+</span>
+          <textarea id="prompt" rows="1" placeholder="Ask anything — or drop a folder to give it context"></textarea>
+          <button id="sendBtn" class="sendbtn" title="Send">↑</button>
+        </div>
+
+        <div class="subagents">
+          <div class="subagents__head">
+            <span class="subagents__title">SUBAGENTS</span>
+            <span class="subagents__hint">spin up after a prompt — toggle on / off</span>
+            <label class="switch">
+              <input type="checkbox" id="subagentToggle" checked />
+              <span class="switch__track"></span>
+            </label>
+          </div>
+          <div class="subagents__cards" id="subagentSlots"></div>
+        </div>
+      </main>
+
+      <!-- Right: desktop folders -->
+      <aside class="desktop">
+        <div class="desktop__head">
+          <span class="desktop__title">Desktop</span>
+          <span class="desktop__path" id="folderPath">~/Desktop</span>
+        </div>
+        <div class="desktop__caption">
+          <button id="folderUp" class="upbtn" title="Up one level">↰ up</button>
+          live view — folders light up when the agent is inside
+        </div>
+        <div class="desktop__grid" id="folderGrid"></div>
+        <div class="card desktop__status" id="cwdStatus">
+          <span class="live-dot"></span><span id="cwdStatusText">no work dir selected — click a folder</span>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Coming soon overlay for tab stubs -->
+    <div class="overlay hidden" id="overlay">
+      <div class="overlay__panel">
+        <h2 id="overlayTitle">PAGE</h2>
+        <p>coming soon — wireframe lives in <code>wireframe/pages/</code></p>
+        <button class="overlay__close" id="overlayClose">back</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="crab.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
