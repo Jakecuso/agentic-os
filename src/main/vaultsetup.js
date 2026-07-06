@@ -1,6 +1,6 @@
 // Vault onboarding: pick a vault, scaffold memory folders, and "teach Claude"
-// by writing a managed block into ~/CLAUDE.md (and optionally Hermes SOUL.md)
-// so every future session files what it learns into the vault.
+// by writing a managed block into ~/CLAUDE.md so every future session files
+// what it learns into the vault.
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
@@ -12,7 +12,6 @@ const START = '<!-- AGENTIC-OS:VAULT-MEMORY:START -->';
 const END = '<!-- AGENTIC-OS:VAULT-MEMORY:END -->';
 
 const CLAUDE_MD = path.join(os.homedir(), 'CLAUDE.md');
-const HERMES_SOUL = path.join(os.homedir(), '.hermes', 'SOUL.md');
 
 function soulBlock(vaultPath) {
   return `${START}
@@ -57,8 +56,16 @@ function countNotes(dir, depth = 0) {
   return n;
 }
 
-function hasBlock(file) {
-  try { return fs.readFileSync(file, 'utf8').includes(START); } catch { return false; }
+function blockInfo(file, vaultPath) {
+  try {
+    const text = fs.readFileSync(file, 'utf8');
+    const i = text.indexOf(START);
+    if (i < 0) return { hasBlock: false, current: false };
+    const inner = text.slice(i, text.indexOf(END) + END.length);
+    return { hasBlock: true, current: inner.includes('`' + vaultPath + '`') };
+  } catch {
+    return { hasBlock: false, current: false };
+  }
 }
 
 function inspect(vaultPath) {
@@ -74,8 +81,7 @@ function inspect(vaultPath) {
       name,
       exists: exists && fs.existsSync(path.join(p, name)),
     })),
-    claudeMd: { path: CLAUDE_MD, exists: fs.existsSync(CLAUDE_MD), hasBlock: hasBlock(CLAUDE_MD) },
-    hermesSoul: { path: HERMES_SOUL, exists: fs.existsSync(HERMES_SOUL), hasBlock: hasBlock(HERMES_SOUL) },
+    claudeMd: { path: CLAUDE_MD, exists: fs.existsSync(CLAUDE_MD), ...blockInfo(CLAUDE_MD, p) },
     soulPreview: soulBlock(p),
     setup: getConfig().vaultSetup || null,
   };
@@ -127,18 +133,12 @@ function upsertBlock(file, block) {
   fs.writeFileSync(file, next);
 }
 
-function writeSoul(vaultPath, { claudeMd = true, hermesSoul = false } = {}) {
+function writeSoul(vaultPath) {
   const block = soulBlock(vaultPath);
   const wrote = [];
   const errors = [];
-  if (claudeMd) {
-    try { upsertBlock(CLAUDE_MD, block); wrote.push(CLAUDE_MD); }
-    catch (err) { errors.push(`CLAUDE.md: ${err.message}`); }
-  }
-  if (hermesSoul) {
-    try { upsertBlock(HERMES_SOUL, block); wrote.push(HERMES_SOUL); }
-    catch (err) { errors.push(`SOUL.md: ${err.message}`); }
-  }
+  try { upsertBlock(CLAUDE_MD, block); wrote.push(CLAUDE_MD); }
+  catch (err) { errors.push(`CLAUDE.md: ${err.message}`); }
   if (wrote.length) {
     patchConfig({
       vaultPath,

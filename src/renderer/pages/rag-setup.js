@@ -1,5 +1,6 @@
 // Vault setup wizard — overlays the RAG page on first run; reachable any time
-// via the "vault setup" pill. Three steps: pick vault → memory folders → teach Claude.
+// via the "vault" pill. Three steps: pick vault → memory folders → teach Claude.
+// Close any time: ✕, click outside, or Escape.
 (function () {
   let overlay = null;
   let pill = null;
@@ -7,26 +8,59 @@
   let chosenPath = null;
 
   const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const base = (p) => (p || '').split('/').filter(Boolean).pop() || '?';
 
   function ensurePill() {
     if (pill) return;
     pill = document.createElement('button');
     pill.className = 'ragsetup-pill';
-    pill.textContent = '⚙ vault setup';
+    pill.textContent = '⚙ vault';
+    pill.title = 'Change vault / memory setup';
     pill.addEventListener('click', () => open());
     document.body.appendChild(pill);
     pill.hidden = true;
+    window.agentic.getConfig().then((c) => setPillLabel(c.vaultPath));
+    window.bus.on('config', (c) => setPillLabel(c.vaultPath));
+  }
+  function setPillLabel(vaultPath) {
+    if (pill) pill.textContent = '⚙ vault · ' + base(vaultPath);
+  }
+
+  function ensureOverlay() {
+    if (overlay) return;
+    overlay = document.createElement('div');
+    overlay.className = 'ragsetup-overlay';
+    document.body.appendChild(overlay);
+    // click outside the panel closes
+    overlay.addEventListener('mousedown', (e) => {
+      if (e.target === overlay) close();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !overlay.hidden) close();
+    });
+  }
+
+  function panelShell(bodyHtml) {
+    return `
+      <div class="ragsetup-panel">
+        <div class="ragsetup-head">
+          <div>
+            <h2>Vault memory setup</h2>
+            <p>Pick your vault, give Claude folders to write to, then teach it — permanently — to file what it learns there and keep it tidy. Re-run any time to change the vault.</p>
+          </div>
+          <button class="ragsetup-close" data-act="close" title="Close (Esc)">✕</button>
+        </div>
+        ${bodyHtml}
+      </div>`;
   }
 
   async function open() {
-    if (!overlay) {
-      overlay = document.createElement('div');
-      overlay.className = 'ragsetup-overlay';
-      document.body.appendChild(overlay);
-    }
+    ensureOverlay();
     overlay.hidden = false;
-    overlay.innerHTML = '<div class="ragsetup-panel"><div class="ragsetup-loading">reading your vault…</div></div>';
+    overlay.innerHTML = panelShell('<div class="ragsetup-loading">reading your vault…</div>');
+    overlay.querySelector('[data-act=close]').addEventListener('click', close);
     insp = await window.agentic.vaultSetupInspect(chosenPath);
+    if (overlay.hidden) return; // closed while loading
     chosenPath = insp.path;
     render();
   }
@@ -37,26 +71,18 @@
 
   function render() {
     const foldersOk = insp.exists && insp.folders.every((f) => f.exists);
-    const soulDone = insp.claudeMd.hasBlock || insp.hermesSoul.hasBlock;
+    const soulDone = insp.claudeMd.hasBlock && insp.claudeMd.current; // block exists AND points at this vault
+    const staleBlock = insp.claudeMd.hasBlock && !insp.claudeMd.current;
     const missing = insp.folders.filter((f) => !f.exists).map((f) => f.name);
 
-    overlay.innerHTML = `
-      <div class="ragsetup-panel">
-        <div class="ragsetup-head">
-          <div>
-            <h2>Vault memory setup</h2>
-            <p>One-time setup: pick your vault, give Claude folders to write to, then teach it — permanently — to file what it learns there and keep it tidy.</p>
-          </div>
-          <button class="ragsetup-close" data-act="close" title="Close">✕</button>
-        </div>
-
+    overlay.innerHTML = panelShell(`
         <div class="ragsetup-step">
           <div class="ragsetup-step__num ${insp.exists ? 'is-done' : ''}">1</div>
           <div class="ragsetup-step__body">
             <h3>Choose your vault</h3>
             <div class="ragsetup-row">
               <span class="ragsetup-path">${esc(chosenPath)}</span>
-              <button class="btn btn--small" data-act="pick">Choose…</button>
+              <button class="btn btn--small" data-act="pick">Change…</button>
             </div>
             <div class="ragsetup-status ${insp.exists ? 'is-ok' : 'is-warn'}">
               ${insp.exists
@@ -83,20 +109,12 @@
         <div class="ragsetup-step">
           <div class="ragsetup-step__num ${soulDone ? 'is-done' : ''}">3</div>
           <div class="ragsetup-step__body">
-            <h3>Teach Claude — write it into the soul</h3>
-            <p class="ragsetup-hint">This adds a managed block to <span class="ragsetup-mono">~/CLAUDE.md</span> — the file every Claude Code session reads first. From then on, terminal or app, Claude always files what it learns into this vault and cleans it up as it goes. Re-running setup updates the same block (a backup is saved first).</p>
+            <h3>Teach Claude</h3>
+            <p class="ragsetup-hint">Adds a managed block to <span class="ragsetup-mono">~/CLAUDE.md</span> — the file every Claude Code session reads first. From then on, terminal or app, Claude always files what it learns into this vault and cleans it up as it goes. Re-running updates the same block (a backup is saved first).</p>
+            ${staleBlock ? '<div class="ragsetup-status is-warn">! Claude currently points at a different vault — update below to switch it</div>' : ''}
             <pre class="ragsetup-preview">${esc(insp.soulPreview)}</pre>
-            <label class="ragsetup-check">
-              <input type="checkbox" id="ragsetupClaudeMd" checked disabled>
-              <span>~/CLAUDE.md ${insp.claudeMd.hasBlock ? '· <b>already taught ✓</b> (will update)' : ''}</span>
-            </label>
-            ${insp.hermesSoul.exists ? `
-            <label class="ragsetup-check">
-              <input type="checkbox" id="ragsetupHermes" ${insp.hermesSoul.hasBlock ? 'checked' : ''}>
-              <span>also Hermes — ~/.hermes/SOUL.md ${insp.hermesSoul.hasBlock ? '· <b>already taught ✓</b> (will update)' : ''}</span>
-            </label>` : ''}
             <div class="ragsetup-actions">
-              <button class="btn btn--primary" data-act="soul" ${insp.exists ? '' : 'disabled'}>${soulDone ? 'Update Claude’s memory' : 'Write to Claude’s memory'}</button>
+              <button class="btn btn--primary" data-act="soul" ${insp.exists ? '' : 'disabled'}>${insp.claudeMd.hasBlock ? 'Update Claude’s memory' : 'Write to Claude’s memory'}</button>
               <span class="ragsetup-soul-status" id="ragsetupSoulStatus">${soulDone ? '✓ Claude knows about this vault' : ''}</span>
             </div>
           </div>
@@ -104,9 +122,8 @@
 
         <div class="ragsetup-foot">
           <span>${insp.setup?.completed ? 'set up ' + new Date(insp.setup.soulWrittenAt).toLocaleDateString() : 'not finished yet'}</span>
-          <button class="btn btn--primary" data-act="finish" ${soulDone && insp.exists ? '' : 'disabled'}>Finish</button>
-        </div>
-      </div>`;
+          <button class="btn btn--primary" data-act="finish" ${soulDone && insp.exists ? '' : 'disabled'}>Done</button>
+        </div>`);
 
     overlay.querySelector('[data-act=close]').addEventListener('click', close);
     overlay.querySelector('[data-act=pick]').addEventListener('click', async () => {
@@ -129,22 +146,11 @@
       const btn = e.currentTarget;
       btn.disabled = true;
       btn.textContent = 'writing…';
-      const hermes = overlay.querySelector('#ragsetupHermes');
-      const res = await window.agentic.vaultSetupWriteSoul(chosenPath, {
-        claudeMd: true,
-        hermesSoul: !!(hermes && hermes.checked),
-      });
-      if (res.ok) {
-        insp = await window.agentic.vaultSetupInspect(chosenPath);
-        render();
-        const st = overlay.querySelector('#ragsetupSoulStatus');
-        if (st) st.textContent = '✓ written to ' + res.wrote.map((w) => w.split('/').pop()).join(' + ');
-      } else {
-        btn.disabled = false;
-        btn.textContent = 'retry';
-        const st = overlay.querySelector('#ragsetupSoulStatus');
-        if (st) st.textContent = res.errors.join(' · ');
-      }
+      const res = await window.agentic.vaultSetupWriteSoul(chosenPath);
+      insp = await window.agentic.vaultSetupInspect(chosenPath);
+      render();
+      const st = overlay.querySelector('#ragsetupSoulStatus');
+      if (st && !res.ok) st.textContent = res.errors.join(' · ');
     });
     overlay.querySelector('[data-act=finish]').addEventListener('click', () => {
       close();

@@ -124,8 +124,8 @@ ipcMain.handle('vault:search', (_e, { query, topK }) => vault.search(getConfig()
 ipcMain.handle('vaultsetup:pick', () => vaultsetup.pickFolder(win));
 ipcMain.handle('vaultsetup:inspect', (_e, p) => vaultsetup.inspect(p));
 ipcMain.handle('vaultsetup:scaffold', (_e, p) => vaultsetup.scaffold(p));
-ipcMain.handle('vaultsetup:write-soul', (_e, { vaultPath, targets }) => {
-  const res = vaultsetup.writeSoul(vaultPath, targets);
+ipcMain.handle('vaultsetup:write-soul', (_e, { vaultPath }) => {
+  const res = vaultsetup.writeSoul(vaultPath);
   if (res.ok) sendUI('config:changed', getConfig());
   return res;
 });

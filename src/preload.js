@@ -49,7 +49,7 @@ contextBridge.exposeInMainWorld('agentic', {
   vaultSetupPick: () => ipcRenderer.invoke('vaultsetup:pick'),
   vaultSetupInspect: (p) => ipcRenderer.invoke('vaultsetup:inspect', p),
   vaultSetupScaffold: (p) => ipcRenderer.invoke('vaultsetup:scaffold', p),
-  vaultSetupWriteSoul: (vaultPath, targets) => ipcRenderer.invoke('vaultsetup:write-soul', { vaultPath, targets }),
+  vaultSetupWriteSoul: (vaultPath) => ipcRenderer.invoke('vaultsetup:write-soul', { vaultPath }),
 
   // profile
   profileGenerate: () => ipcRenderer.invoke('profile:generate'),
