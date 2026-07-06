@@ -36,6 +36,10 @@
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* The hidden attribute must always win — author display rules (flex/grid/etc.)
+   silently override the UA's [hidden]{display:none} otherwise. */
+[hidden] { display: none !important; }
 html, body { height: 100%; }
 
 body {
