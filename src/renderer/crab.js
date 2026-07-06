@@ -2,61 +2,62 @@
 // Palette letters: B body, D dark body, C claw, W eye white, K pupil,
 // costume letters: R red, H white(hat trim/pom), U blue, Y yellow, P pink, G green, O orange, X black
 (function () {
+  // Body colors match Claude's crab (Anthropic orange); costumes keep their own hues.
   const PALETTE = {
-    B: '#d9743a', D: '#b85a28', C: '#e08d5f', W: '#fbfaf8', K: '#2b2723',
+    B: '#d97757', D: '#b85f43', C: '#e08b6d', W: '#fbfaf8', K: '#2b2723',
     R: '#d63a3a', H: '#fbfaf8', U: '#4f83b8', Y: '#f4bf4f', P: '#ff7bb0',
     G: '#3f9e4d', O: '#e0a72e', X: '#2b2723',
   };
 
-  // 16 x 10 body frames
+  // 16 x 10 body frames — squat round body, big two-prong pincers, à la Clawd
   const FRAME_IDLE_A = [
-    '.CC..........CC.',
-    'C.C..........C.C',
-    '.C....BBBB....C.',
-    '..D..BBBBBB..D..',
+    '.CCC........CCC.',
+    '.C.CC......CC.C.',
+    '.CCC........CCC.',
+    '..CC..BBBB..CC..',
+    '...BBBBBBBBBB...',
+    '..BBWKBBBBWKBB..',
     '..BBBBBBBBBBBB..',
-    '.BBWKBBBBBBWKBB.',
-    '.BBBBBBBBBBBBBB.',
     '..DBBBBBBBBBBD..',
-    '..B..B.BB.B..B..',
-    '.B..B......B..B.',
+    '...B.B.BB.B.B...',
+    '..B.B......B.B..',
   ];
   const FRAME_IDLE_B = [
-    '.CC..........CC.',
-    '.C.C........C.C.',
-    '.C....BBBB....C.',
-    '..D..BBBBBB..D..',
+    '.CCC........CCC.',
+    '.CC.C......C.CC.',
+    '.CCC........CCC.',
+    '..CC..BBBB..CC..',
+    '...BBBBBBBBBB...',
+    '..BBWKBBBBWKBB..',
     '..BBBBBBBBBBBB..',
-    '.BBWKBBBBBBWKBB.',
-    '.BBBBBBBBBBBBBB.',
     '..DBBBBBBBBBBD..',
-    '..B..B.BB.B..B..',
-    '..B..B......B.B.',
+    '...B.B.BB.B.B...',
+    '...B.B....B.B...',
   ];
   const FRAME_BLINK = FRAME_IDLE_A.map((r) => r.replace(/WK/g, 'BB'));
   const FRAME_WORK_A = [
-    '..CC........CC..',
-    '..C.C......C.C..',
-    '..C...BBBB...C..',
-    '..D..BBBBBB..D..',
+    '..CCC......CCC..',
+    '..C.CC....CC.C..',
+    '..CCC......CCC..',
+    '...CC.BBBB.CC...',
+    '...BBBBBBBBBB...',
+    '..BBWKBBBBWKBB..',
     '..BBBBBBBBBBBB..',
-    '.BBWKBBBBBBWKBB.',
-    '.BBBBBBBBBBBBBB.',
     '..DBBBBBBBBBBD..',
-    '..B..B.BB.B..B..',
-    '.B..B......B..B.',
+    '...B.B.BB.B.B...',
+    '..B.B......B.B..',
   ];
   const FRAME_WORK_B = [
-    '...CC......CC...',
-    '..CC........CC..',
-    '..C...BBBB...C..',
-    '..D..BBBBBB..D..',
+    '.CCC........CCC.',
+    '.C.CC......CC.C.',
+    '.CCC........CCC.',
+    '..CC..BBBB..CC..',
+    '...BBBBBBBBBB...',
+    '..BBWKBBBBWKBB..',
     '..BBBBBBBBBBBB..',
-    '.BBWKBBBBBBWKBB.',
-    '.BBBBBBBBBBBBBB.',
     '..DBBBBBBBBBBD..',
-    '..B..B.BB.B..B..',
-    '..B..B......B.B.',
+    '...B.B.BB.B.B...',
+    '...B.B....B.B...',
   ];
 
   // Costume overlays: 16 wide x 4 tall, drawn ABOVE the body (body shifts down 4 rows)
@@ -100,6 +101,10 @@
     setActive(active) { this.mono = !active; }
     setCostume(costume) {
       this.costume = costume === 'auto' ? costumeForDate(new Date()) : (costume === 'none' ? null : costume);
+      this.draw(this._last);
+    }
+    resetAccent() {
+      this.palette = { ...PALETTE };
       this.draw(this._last);
     }
     setAccent(hex) {

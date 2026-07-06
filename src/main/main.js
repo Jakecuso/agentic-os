@@ -1,6 +1,19 @@
 const { app, BrowserWindow, ipcMain, shell, screen } = require('electron');
 const path = require('path');
 const os = require('os');
+const fs = require('fs');
+
+app.setName('Agentic OS');
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+}
+app.on('second-instance', () => {
+  if (win) {
+    if (win.isMinimized()) win.restore();
+    win.show();
+    win.focus();
+  }
+});
 const { execFile } = require('child_process');
 const { ClaudeSession } = require('./claude');
 const { fetchNews } = require('./news');
@@ -171,6 +184,10 @@ ipcMain.handle('app:info', () => new Promise((resolve) => {
 }));
 
 app.whenReady().then(() => {
+  const dockIcon = path.join(__dirname, '..', '..', 'build', 'icon.png');
+  if (process.platform === 'darwin' && fs.existsSync(dockIcon)) {
+    try { app.dock.setIcon(dockIcon); } catch {}
+  }
   applyConfigToSession();
   createWindow();
 });

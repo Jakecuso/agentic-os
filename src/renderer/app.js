@@ -423,7 +423,8 @@
     const acc = cfg.appearance?.accent || '#d9743a';
     document.documentElement.style.setProperty('--accent', acc);
     document.documentElement.dataset.density = cfg.appearance?.density || 'comfortable';
-    crab.setAccent(acc);
+    // default accent keeps the crab in Claude's own orange; custom accents retint him
+    if (acc === '#d9743a') crab.resetAccent(); else crab.setAccent(acc);
     crab.setCostume(cfg.appearance?.costume || 'auto');
     const jakeTab = document.querySelector('.tab[data-page=jake]');
     if (jakeTab) jakeTab.textContent = (cfg.userName || 'ME').toUpperCase();
