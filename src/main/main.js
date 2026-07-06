@@ -10,6 +10,7 @@ const vault = require('./vault');
 const extensions = require('./extensions');
 const history = require('./history');
 const profile = require('./profile');
+const vaultsetup = require('./vaultsetup');
 const { TaskService } = require('./tasks');
 
 let win = null;
@@ -118,6 +119,16 @@ ipcMain.handle('config:set', (_e, patch) => {
 ipcMain.handle('vault:graph', (_e, force) => vault.getGraph(getConfig().vaultPath, !!force));
 ipcMain.handle('vault:note', (_e, rel) => vault.readNote(getConfig().vaultPath, rel));
 ipcMain.handle('vault:search', (_e, { query, topK }) => vault.search(getConfig().vaultPath, query, topK || 8));
+
+// --- Vault setup wizard ---
+ipcMain.handle('vaultsetup:pick', () => vaultsetup.pickFolder(win));
+ipcMain.handle('vaultsetup:inspect', (_e, p) => vaultsetup.inspect(p));
+ipcMain.handle('vaultsetup:scaffold', (_e, p) => vaultsetup.scaffold(p));
+ipcMain.handle('vaultsetup:write-soul', (_e, { vaultPath, targets }) => {
+  const res = vaultsetup.writeSoul(vaultPath, targets);
+  if (res.ok) sendUI('config:changed', getConfig());
+  return res;
+});
 
 // --- Tasks ---
 ipcMain.handle('tasks:list', () => tasksSvc.list());

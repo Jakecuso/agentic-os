@@ -45,6 +45,12 @@ contextBridge.exposeInMainWorld('agentic', {
   historySessions: () => ipcRenderer.invoke('history:sessions'),
   historyEvents: () => ipcRenderer.invoke('history:events'),
 
+  // vault setup wizard
+  vaultSetupPick: () => ipcRenderer.invoke('vaultsetup:pick'),
+  vaultSetupInspect: (p) => ipcRenderer.invoke('vaultsetup:inspect', p),
+  vaultSetupScaffold: (p) => ipcRenderer.invoke('vaultsetup:scaffold', p),
+  vaultSetupWriteSoul: (vaultPath, targets) => ipcRenderer.invoke('vaultsetup:write-soul', { vaultPath, targets }),
+
   // profile
   profileGenerate: () => ipcRenderer.invoke('profile:generate'),
   profileSave: (patch) => ipcRenderer.invoke('profile:save', patch),
